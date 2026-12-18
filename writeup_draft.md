@@ -1,8 +1,8 @@
 # Long Stay Sponsors: funding the pets most likely to wait
 
-*Draft writeup for the PetFinder.my "AI Fur Good" hackathon. Fill in the bracketed links before submitting.*
+*Writeup for the "AI Fur Good" hackathon. Only the video link is still a placeholder.*
 
-**Live demo:** [static site URL] · **Notebook:** [public Kaggle notebook] · **Code:** [GitHub repo] · **Video (≤3 min):** [YouTube]
+**Live demo:** http://raunakmonda.me/petfinder-longstay-sponsor/ · **Notebook:** https://www.kaggle.com/code/raunakmondal/long-stay-sponsor-model · **Code:** https://github.com/raunak2007/petfinder-longstay-sponsor · **Video (≤3 min):** [YouTube link: TO ADD]
 
 ## The problem
 
@@ -21,6 +21,10 @@ the most photogenic, fastest-adopted animals. A generic "Donate" button does not
    raise or lower it (for example missing vaccination information or a very short description), before publishing.
 
 Everything runs in the browser: the model is a ~110 KB JSON file and the site is static, so it costs nothing to host or run.
+
+![Gallery: pets ranked by long-stay risk](shots/gallery.png)
+![Pet page: risk, expected care cost, reasons, simulated monthly sponsorship](shots/pet.png)
+![Rescuer tool: score a draft listing before publishing](shots/score.png)
 
 ## Data and model
 
@@ -66,15 +70,16 @@ It is stronger for large rescuers, so we report the small-rescuer number separat
 
 ## Who pays and how money reaches the animals
 
-- **Donors** pay a monthly sponsorship for a specific pet. When that pet is adopted, the sponsor is invited to move the pledge to the
-  next-riskiest pet, which keeps recurring income alive.
+- **Donors** pay a monthly sponsorship for a specific pet. When that pet is adopted, the sponsor would be invited to move the pledge to the
+  next-riskiest pet, which keeps recurring income alive (designed, not yet built in the demo).
 - **In production**, payments go through a payment provider directly to the verified shelter or rescuer; PetFinder.my already verifies rescuers.
-- **Simulated in this demo:** the whole checkout. No card is collected and no money moves; sponsorships are stored only in the browser.
+- **Simulated in this demo:** the whole checkout and the payout to the rescuer. No card is collected and no money moves; sponsorships are stored only in the visitor's browser (localStorage).
+- **Real in this demo:** the model, the ranking, the explanations and the rescuer scoring tool, all computed live in the browser.
 
 ## Cost and expected funds (per 1,000 active users per month)
 
 - **Running cost:** ≈ $0 (static hosting free tier, in-browser inference), plus payment fees of roughly 4–8% of money raised.
-- **Expected funds (assumptions):** 60% of users open a long-stay pet page, 1.5% of those start a RM 20/month sponsorship → ~9 sponsors,
+- **Expected funds (assumptions, to be replaced by a pilot):** 60% of users open a long-stay pet page, 1.5% of those start a RM 20/month sponsorship → ~9 sponsors,
   **≈ RM 180/month gross in month one**, accumulating to ≈ RM 1,660/month after a year at 5% monthly churn.
 - Full assumptions and sources are in `economics.md`.
 
@@ -90,6 +95,12 @@ server-side, with payment-provider fraud screening and payouts only to verified 
   the ranking and the rescuer tool, at the cost of a larger browser download.
 - Conversion and pledge sizes are assumptions until tested with real donors.
 - Ranking pets by "risk" must be presented with care: the explanation describes the prediction, not the animal's worth.
+
+## Why this design (what we chose not to do)
+
+- **No image model in the shipped version.** Photo features would add a multi-megabyte download and a GPU to retrain; the text and listing fields already reach AUC 0.746, and the error table shows photo-less listings are the main gap, which the rescuer tool flags directly ("add photos").
+- **No rescuer-volume feature.** It raised AUC to 0.770, but by recognising rescuers, which would not carry over to new ones.
+- **Logistic regression over LightGBM.** Same accuracy (0.746 vs 0.742), better calibration and explanations that can be shown to a donor line by line.
 
 ## Reproducibility
 
